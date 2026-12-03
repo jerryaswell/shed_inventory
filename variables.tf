@@ -70,3 +70,13 @@ variable "api_origin_override" {
     error_message = "Empty, or https://<id>.execute-api.<region>.amazonaws.com with no path and no trailing slash."
   }
 }
+
+variable "custom_domain" {
+  description = "Domain the site is also served under, at the `subdomain_prefix` label. Empty leaves only the amplifyapp.com address."
+  type        = string
+}
+
+variable "subdomain_prefix" {
+  description = "Label under custom_domain that serves the site."
+  type        = string
+}

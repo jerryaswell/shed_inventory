@@ -36,3 +36,22 @@ output "data_table_name" {
   description = "The inventory table."
   value       = module.data.table_name
 }
+
+output "custom_domain_url" {
+  description = "The app's address under the custom domain, once its DNS records are published and verified. Empty while no custom domain is set."
+  value       = module.site.custom_domain_url
+}
+
+output "dns_records" {
+  description = "The CNAME records to publish at the DNS provider for the custom domain, each as Amplify returns it: name, type, value. Empty while no custom domain is set."
+  value = var.custom_domain == "" ? {} : {
+    certificate_validation = {
+      note   = "Proves ownership of the domain to the certificate authority. Keep it published: the certificate's renewal needs it again."
+      record = module.site.domain_verification_record
+    }
+    subdomain = {
+      note   = "Points ${var.subdomain_prefix}.${var.custom_domain} at Amplify."
+      record = join(" | ", module.site.domain_sub_domains)
+    }
+  }
+}

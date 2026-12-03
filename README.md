@@ -62,7 +62,7 @@ scripts/                     shared with the other spokes, with their tests:
   gitignore.test.js            .env.local and .env.<mode>.local stay out of git
   terraform-test.test.js       the plan job runs the mocked Terraform tests
 modules/aws/
-  amplify/                   the app and its headers (CSP, Permissions-Policy)
+  amplify/                   the app, its headers (CSP, Permissions-Policy), custom domain
   dynamodb/                  the inventory table (point-in-time recovery, prevent_destroy)
   lambda/                    the function, its role and log group
   apigateway/                the HTTP API, its access log and throttle
@@ -74,7 +74,7 @@ terraform.tfvars             the inputs' values, none secret
 data.tf                      origins and tags
 aws_*.tf                     one module call each
 outputs.tf                   what CI and a person read back
-tests/                       mocked `terraform test` runs: the inputs' validation, the outputs the deploy reads
+tests/                       mocked `terraform test` runs: the inputs' validation, the outputs the deploy reads, CORS
 .github/workflows/deploy.yml build, scan, plan; on main, apply and ship
 .github/dependabot.yml       actions, npm (root and backend), Terraform
 .checkov.yml                 the IaC scan's configuration
@@ -108,6 +108,24 @@ health route and the served CSP.
    `terraform output -raw api_url`, and deploy again.
 
 The site is then at `terraform output site_url`.
+
+### The second address
+
+The site is also served at `https://shed-inventory.vuum.info`, beside its
+`amplifyapp.com` address, which keeps serving. `vuum.info` is shared by the
+account's lower-priority apps, each at its own label: `custom_domain` and
+`subdomain_prefix` in `terraform.tfvars`, and one
+`aws_amplify_domain_association` in `modules/aws/amplify/main.tf`. Amplify
+issues and renews the certificate. The API's CORS list admits both origins
+(`data.tf`), so the kiosk reaches its API at either address. The domain's DNS
+is at an external provider, not in Route 53, so the apply that creates the
+association is followed by a step by hand: publish the CNAME records the apply
+prints from `terraform output dns_records` (the certificate validation record,
+shared by every app on the domain, and the label's record pointing at
+CloudFront). Until they resolve the association stays in
+`PENDING_VERIFICATION`, which
+`aws amplify get-domain-association --app-id <id> --domain-name vuum.info`
+shows.
 
 `backend_reserved_concurrency` is explicit in `terraform.tfvars`. It is `-1`
 while the account cannot reserve capacity for this function without consuming
