@@ -80,3 +80,34 @@ resource "aws_amplify_branch" "this" {
   # Nothing to build from: CI publishes the bundle.
   enable_auto_build = false
 }
+
+# Serves the branch at <subdomain_prefix>.<custom_domain> as well as at its
+# amplifyapp.com address, which keeps serving.
+#
+# Amplify issues and renews the certificate itself, so there is no ACM resource
+# here. The domain's DNS is not in Route 53: the records come out of the root
+# output `dns_records` and are published by hand at the DNS provider.
+#
+# wait_for_verification is false because those records cannot exist until this
+# resource does: Amplify mints the verification value on creation. Waiting here
+# would block the apply on a record the apply itself is the prerequisite for.
+# The association sits in PENDING_VERIFICATION until DNS catches up.
+#
+# The domain is shared: each of the account's apps associates it with its own
+# prefix, so no sub_domain here has an empty prefix. Amplify answers an empty
+# one with a request for a `*` wildcard record, which would claim every other
+# app's name.
+#
+# Creating it makes Amplify call route53:ListHostedZones as the caller, which
+# the deploy role holds through terraform_infrastructure.
+resource "aws_amplify_domain_association" "this" {
+  count                 = var.custom_domain == "" ? 0 : 1
+  app_id                = aws_amplify_app.this.id
+  domain_name           = var.custom_domain
+  wait_for_verification = false
+
+  sub_domain {
+    branch_name = aws_amplify_branch.this.branch_name
+    prefix      = var.subdomain_prefix
+  }
+}

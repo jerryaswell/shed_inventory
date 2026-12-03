@@ -17,3 +17,11 @@ allow_localhost_origin = true
 
 # The exact API created by the first apply; the CSP admits only this host.
 api_origin_override = "https://98jwo8ikz2.execute-api.us-east-2.amazonaws.com"
+
+# The domain the account's lower-priority apps share, each at its own label.
+# Its DNS is at an external provider, so after the apply that creates the
+# association, publish the two records in the `dns_records` output there.
+custom_domain = "vuum.info"
+
+# This app's label under it: https://shed-inventory.vuum.info.
+subdomain_prefix = "shed-inventory"

@@ -579,6 +579,11 @@ jobs:
       - run: terraform output site_url
         if: steps.head.outputs.current == 'true'
 
+      # The records to publish by hand at the DNS provider, where a custom
+      # domain is set. They are public DNS values, not secrets.
+      - run: terraform output dns_records
+        if: steps.head.outputs.current == 'true'
+
       # The backend answers through the API the site will call.
       - name: Check the API's health route
         if: steps.head.outputs.current == 'true'
