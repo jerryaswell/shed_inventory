@@ -96,7 +96,7 @@ health route and the served CSP.
    entry in `repos` in its `terraform.tfvars`, with
    `administrator_access = true` for this repository's first apply. Merge and
    apply it there, which creates `gha-shed_inventory`, `-plan` and `-preview`.
-2. **In this repository's settings**, add the repository variable
+2. **In this repository's settings**, add the repository secret
    `AWS_ACCOUNT_ID`, and create the environment `aws-infra`, limited to the
    `main` branch.
 3. **Dispatch Deploy on `main`.** The first apply creates the app, the table,

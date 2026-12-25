@@ -375,7 +375,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/${{ env.TF_PLAN_ROLE }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ env.TF_PLAN_ROLE }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Report Lambda account capacity
@@ -512,7 +512,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: steps.head.outputs.current == 'true'
         with:
-          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/${{ env.TF_ROLE }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ env.TF_ROLE }}
           aws-region: ${{ env.AWS_REGION }}
 
       - run: terraform init -input=false
